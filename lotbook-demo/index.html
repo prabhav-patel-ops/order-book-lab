@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A fictional portfolio diary for exploring how equity purchase lots map to a sale.">
+<title>LotBook | Lot Matching Demo</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--paper:#f3f5ed;--card:#fffefa;--dark:#132b26;--teal:#155e4d;--muted:#4f635b;--line:#d0dbd2;--mint:#ddf0dd;--warm:#faeddb;--berry:#a44747;font-family:"Aptos",Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} body{margin:0;background:var(--paper);color:var(--dark);font-size:15px;line-height:1.5} main{max-width:1180px;margin:auto;padding:23px 24px 65px} h1,h2,h3,p{margin:0} h1{font-size:clamp(49px,8.8vw,106px);font-weight:800;line-height:.94;letter-spacing:-.085em} h2{font-size:21px;line-height:1.2;letter-spacing:-.03em} h3{font-size:16px;line-height:1.2} header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:25px;gap:9px} .identity{display:flex;align-items:center;gap:9px;font-weight:790;letter-spacing:.055em;text-transform:uppercase;font-size:12px} .logo{display:inline-grid;place-items:center;width:30px;height:31px;border-radius:6px;background:var(--teal);color:white;font-size:18px;letter-spacing:-.15em;padding-right:2px} .badge,.pill{display:inline-flex;border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:12px;font-weight:670;color:var(--teal);background:var(--card)} .badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#287765;display:inline-block;align-self:center;margin-right:7px} .hero{background:radial-gradient(circle at 82% 20%,#2a5746,transparent 54%),#102a23;border-radius:24px;color:#ecf5ec;padding:clamp(24px,5vw,50px);margin-bottom:16px;position:relative;overflow:hidden} .eyebrow{font-size:11px;letter-spacing:.145em;text-transform:uppercase;font-weight:780;color:var(--teal);margin-bottom:7px} .hero .eyebrow{color:#9ee0b1;margin-bottom:12px} .hero p.lead{font-size:clamp(16px,2vw,20px);max-width:650px;color:#d4e6d8;margin-top:14px} .hero .stamp{margin-top:20px;color:#dfede0;background:#1d463a;border:1px solid #547d70} .layout{display:grid;grid-template-columns:minmax(235px,.7fr) minmax(0,1.9fr);gap:15px;align-items:start} .panel{border-radius:17px;background:var(--card);border:1px solid var(--line);padding:16px 17px;min-width:0} .stack{display:grid;gap:14px} .sub{color:var(--muted);font-size:13px;margin-top:5px} label{font-size:13px;font-weight:700;display:block;margin:15px 0 5px} input[type=range]{width:100%;accent-color:var(--teal);margin:8px 0} select{width:100%;background:#f2f8f2;color:var(--dark);border:1px solid #afc6b9;padding:8px;border-radius:8px;font:inherit} .range-label{display:flex;justify-content:space-between;align-items:center;gap:8px} output{color:var(--teal);font-weight:770;font-variant-numeric:tabular-nums} button{filter:none;color:white;background:var(--teal);font:inherit;font-weight:720;border:0;padding:7px 12px;border-radius:8px;cursor:pointer;margin-top:13px} :focus-visible{outline:3px solid #1d775c;outline-offset:4px} .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 12px} .scenario{border-radius:13px;border:1px solid #c2d5c7;padding:13px;background:#e7f3e6;min-width:0} .scenario.fifo{background:#faf0e2;border-color:#edd7bb} .scenario .value{font-size:clamp(22px,4vw,43px);font-weight:790;letter-spacing:-.06em;line-height:1.08;margin:5px 0;color:var(--teal);font-variant-numeric:tabular-nums}.scenario.fifo .value{color:#825520}.scenario .value.negative{color:var(--berry)} .details{font-size:13px;color:var(--muted)} table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums} th,td{padding:8px 5px;text-align:left;border-bottom:1px solid #e0e8e1;vertical-align:top} th{font-weight:680;color:#3d5a50} tr:last-child>*{border-bottom:0} tbody th{color:var(--dark)} .num{text-align:right;white-space:nowrap} .heading{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;margin-bottom:9px}.formula{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:9px;background:#e4f2e5;color:#164c3e;padding:10px;margin-top:10px;font-weight:670;font-size:13px}.formula strong{font-variant-numeric:tabular-nums;white-space:nowrap}.activity{margin-top:13px;display:flex;flex-wrap:wrap;gap:7px}.activity>span{font-size:12px;padding:4px 7px;border:1px solid var(--line);color:#365b4a;border-radius:6px;background:#f3f8f2}.chosen{border-left:3px solid var(--teal);padding-left:6px}.row-basis{display:block;color:var(--muted);font-size:11px}.side-note{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.posline{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 12px}.posline div{background:#edf5ee;border-radius:8px;padding:6px 8px}.posline strong{display:block;color:var(--teal);font-size:18px}.posline span{font-size:11px;color:var(--muted)}footer{margin-top:25px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)} @media(max-width:720px){main{padding:14px 12px 38px}.layout{grid-template-columns:1fr}.panel{padding:13px 11px}.heading{flex-wrap:wrap}th,td{padding:7px 3px}.scenario{padding:10px 8px}.identity{font-size:10.5px}.badge{font-size:10px}} @media(max-width:360px){.scenario .value{font-size:19px} table{font-size:11px}.brand .pill{white-space:normal}}
+</style>
+</head>
+<body><main>
+<header><div class="identity"><span class="logo">≡</span> Portfolio Research Notebook</div><span class="badge">Fictional data only</span></header>
+<section class="hero"><p class="eyebrow">Equity trading diary / Portfolio demo</p><h1>LotBook</h1><p class="lead">One sale, two accounting views. Match a fictional sale to specific purchase lots and compare the result with first-in, first-out.</p><span class="pill stamp">No account · No broker · No orders</span></section>
+<div class="layout">
+<aside class="panel">
+<p class="eyebrow">Fictional holding</p><h2>Aster Manufacturing</h2>
+<div class="posline"><div><strong>180</strong><span>Shares before sale</span></div><div><strong>₹118.50</strong><span>Illustrative mark</span></div></div>
+<h3>Sale simulator</h3>
+<p class="sub">Fixed sale price ₹122.00; one flat ₹15.00 fee. Only the matching convention changes.</p>
+<label for="qty" class="range-label"><span>Quantity to sell</span><output id="qty-out" for="qty">70 shares</output></label>
+<input id="qty" type="range" min="1" max="180" value="70" step="1">
+<label for="preferred">Match this purchase lot first</label>
+<select id="preferred"><option value="L1">L1 · 11 Jan · ₹85.40</option><option value="L2">L2 · 15 Mar · ₹101.20</option><option value="L3" selected>L3 · 20 Jun · ₹111.60</option></select>
+<p class="sub">If the chosen lot is exhausted, fill the rest from the oldest available lot.</p>
+<button id="reset" type="button">Reset scenario</button>
+<p class="side-note">This is a browser-only teaching demo. Closing the page does not save changes. The assets, fills, and prices are invented; there is nothing to export or upload.</p>
+</aside>
+<div class="stack">
+<section class="panel">
+<div class="heading"><div><p class="eyebrow">01 / Accounting comparison</p><h2>Where the gain shows up</h2><p class="sub">Every number comes from the same synthetic sale.</p></div><span class="pill" id="net-badge">Net proceeds · ₹8,525.00</span></div>
+<div class="cards" aria-live="polite">
+<div class="scenario"><h3>Selected lot first</h3><p class="value" id="chosen-gain"></p><p class="details">Realised P&amp;L on the sale</p></div>
+<div class="scenario fifo"><h3>FIFO comparison</h3><p class="value" id="fifo-gain"></p><p class="details">Realised P&amp;L on the same sale</p></div>
+</div>
+<table aria-label="Accounting comparison"><thead><tr><th scope="col">Measure</th><th scope="col" class="num">Selected lot</th><th scope="col" class="num">FIFO</th></tr></thead><tbody id="result-rows"></tbody></table>
+<div class="formula"><span>Realised + unrealised P&amp;L is the same in both views</span><strong id="total-gain"></strong></div>
+<p class="sub">The economic result is unchanged because sale proceeds, the mark on unsold shares and total purchase cost are identical.</p>
+</section>
+<section class="panel">
+<div class="heading"><div><p class="eyebrow">02 / Purchase-lot ledger</p><h2>Which shares were matched?</h2></div><span class="pill" id="remaining"></span></div>
+<table aria-label="Purchase lot matching and remaining shares"><thead><tr><th scope="col">Lot / purchase price</th><th scope="col" class="num">Bought</th><th scope="col" class="num">Selected<br>sold / left</th><th scope="col" class="num">FIFO<br>sold / left</th></tr></thead><tbody id="lot-rows"></tbody></table>
+<div class="activity" id="journal" aria-label="Fictional trading diary"></div>
+</section>
+</div></div>
+<footer>LotBook by Prabhav Jatin Patel · Synthetic companion, not the private ledger · Educational accounting illustration, not tax, trading or investment advice</footer>
+</main>
+<script>
+'use strict';
+const LOTS=Object.freeze([
+ Object.freeze({id:'L1',date:'11 Jan',qty:60,price:8540}),
+ Object.freeze({id:'L2',date:'15 Mar',qty:45,price:10120}),
+ Object.freeze({id:'L3',date:'20 Jun',qty:75,price:11160})
+]);
+function matchLots(lots,qty,sale,mark,fee,preferred=null){
+ const available=lots.reduce((s,l)=>s+l.qty,0);
+ if (!Number.isInteger(qty)||qty<0||qty>available) throw new RangeError('Invalid sale quantity');
+ const priority=preferred===null?lots:[lots.find(l=>l.id===preferred),...lots.filter(l=>l.id!==preferred)];
+ if(priority.some(x=>!x))throw new RangeError('Unknown lot');
+ const sold=Object.fromEntries(lots.map(l=>[l.id,0]));
+ let open=qty;
+ for (const l of priority){const take=Math.min(l.qty,open);sold[l.id]=take;open-=take;}
+ const saleCost=lots.reduce((s,l)=>s+l.price*sold[l.id],0);
+ const purchaseCost=lots.reduce((s,l)=>s+l.price*l.qty,0);
+ const remainingCost=purchaseCost-saleCost;
+ const proceeds=qty*sale-(qty>0?fee:0);
+ const residualQty=available-qty,residualValue=residualQty*mark;
+ const realised=proceeds-saleCost,unrealised=residualValue-remainingCost;
+ return {sold,saleCost,remainingCost,proceeds,residualQty,residualValue,realised,unrealised,total:realised+unrealised};
+}
+const SALE=12200, MARK=11850, FEE=1500;
+const curr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2});
+const money=c=>curr.format(c/100);
+function fill(el,c){el.textContent=money(c);el.classList?.toggle('negative',c<0);}
+function display(){
+ const q=Number(document.getElementById('qty').value), preferred=document.getElementById('preferred').value;
+ const f=matchLots(LOTS,q,SALE,MARK,FEE), p=matchLots(LOTS,q,SALE,MARK,FEE,preferred);
+ const $=id=>document.getElementById(id);
+ $('qty-out').textContent=q+(q===1?' share':' shares');
+ $('net-badge').textContent='Net proceeds · '+money(p.proceeds);
+ fill($('chosen-gain'),p.realised);fill($('fifo-gain'),f.realised);
+ $('result-rows').innerHTML=[['Cost basis used','saleCost'],['Remaining cost basis','remainingCost'],['Remaining value at mark','residualValue'],['Unrealised P&L on remaining shares','unrealised']].map(([n,k])=>'<tr><th scope="row">'+n+'</th><td class="num">'+money(p[k])+'</td><td class="num">'+money(f[k])+'</td></tr>').join('');
+ $('total-gain').textContent=money(p.total);
+ $('remaining').textContent=p.residualQty+' shares remaining';
+ $('lot-rows').innerHTML=LOTS.map(l=>'<tr><th scope="row"'+(l.id===preferred?' class="chosen"':'')+'>'+l.id+' · '+l.date+'<span class="row-basis">'+money(l.price)+' per share</span></th><td class="num">'+l.qty+'</td><td class="num">'+p.sold[l.id]+' / '+(l.qty-p.sold[l.id])+'</td><td class="num">'+f.sold[l.id]+' / '+(l.qty-f.sold[l.id])+'</td></tr>').join('');
+ $('journal').innerHTML=LOTS.map(l=>'<span>'+l.date+': Bought '+l.qty+'</span>').join('')+'<span>Scenario: Sold '+q+'</span>';
+}
+if(typeof document!=='undefined'){
+ document.getElementById('qty').addEventListener('input',display);
+ document.getElementById('preferred').addEventListener('change',display);
+ document.getElementById('reset').addEventListener('click',()=>{
+  document.getElementById('qty').value='70';
+  document.getElementById('preferred').value='L3';
+  display();
+ });
+ display();
+}
+if(typeof module!=='undefined')module.exports={matchLots,LOTS,SALE,MARK,FEE};
+</script></body></html>
