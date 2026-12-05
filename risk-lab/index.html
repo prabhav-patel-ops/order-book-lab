@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive, synthetic-data demonstration of Value at Risk, Expected Shortfall and walk-forward coverage testing.">
+<title>Portfolio Tail Risk Lab</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#091420;--panel:#102131;--panel2:#122637;--line:#274052;--ink:#edf5f9;--dim:#a6b9cb;--mint:#79e6c0;--aqua:#8ed4f6;--gold:#ffd184;--rose:#ff9eae;--radius:18px;font-family:"Aptos",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 13% 2%,#14334a 0%,transparent 50%),var(--bg);margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+main{max-width:1190px;margin:auto;padding:24px 26px 60px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 23px;border-bottom:1px solid var(--line);margin-bottom:35px}
+.brand{font-weight:750;letter-spacing:.07em;font-size:13px;color:var(--ink);text-transform:uppercase}
+.brand strong{color:var(--mint);font-size:18px;padding-right:8px}
+.badge,.pill{padding:5px 11px;border-radius:30px;border:1px solid var(--line);font-size:12px;background:#143044;color:var(--aqua);white-space:nowrap}
+.badge:before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--mint)}
+.eyebrow{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:var(--mint);margin:0 0 7px}
+h1{font-size:clamp(37px,6.25vw,74px);line-height:1.01;letter-spacing:-.064em;margin:0 0 16px;max-width:900px}
+h2{font-size:21px;line-height:1.2;letter-spacing:-.025em;margin:0 0 7px}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.deck{color:var(--dim);font-size:clamp(16px,2.2vw,20px);max-width:760px;margin-bottom:27px}
+.herofoot{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:27px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}
+.grid>div,.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px}
+.metric-label{color:var(--dim);font-size:13px}
+.metric-value{font-weight:800;line-height:1.08;font-size:clamp(26px,4vw,41px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:.28rem 0;color:var(--mint)}
+.metric-note{color:var(--dim);font-size:12px}
+.bodygrid{display:grid;grid-template-columns:minmax(244px,.73fr) minmax(0,1.8fr);gap:15px;align-items:start}
+.contentgrid{display:grid;gap:15px;min-width:0}
+.panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:14px}
+.small,.caption{color:var(--dim);font-size:13px}
+label{font-weight:650;font-size:13px;display:block;margin:.8rem 0 .28rem}
+select,input:not([type=range]){font:inherit;color:var(--ink);background:#0a1825;border:1px solid #37576d;border-radius:8px;width:100%;padding:7px 8px}
+input[type=range]{width:100%;accent-color:var(--mint);margin:5px 0}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.clabel{display:flex;justify-content:space-between;gap:8px}
+output{color:var(--mint);font-variant-numeric:tabular-nums}
+button{font:inherit;color:var(--bg);background:var(--mint);border:1px solid var(--mint);border-radius:8px;padding:7px 12px;font-weight:750;cursor:pointer}
+.actions{display:flex;gap:9px;margin:15px 0 9px;align-items:center;flex-wrap:wrap}
+.chart svg{width:100%;height:auto;display:block}
+.chart .axis{fill:var(--dim);font-size:12px;font-family:inherit}
+.chart .legend{font-size:12px;font-family:inherit}
+.chart .gridline{stroke:#315069;stroke-width:1;opacity:.66}
+.chart-key{display:flex;flex-wrap:wrap;gap:7px 17px;color:var(--dim);font-size:12px;margin:4px 0 8px}
+.chart-key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--key);margin-right:7px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 7px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+tr:last-child td,tr:last-child th{border-bottom:none}
+.num{text-align:right;white-space:nowrap}
+.readout{color:var(--ink);background:#102f35;border-left:3px solid var(--mint);padding:11px 12px;margin-top:12px;border-radius:0 8px 8px 0}
+.notegrid{margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.notegrid li{margin:.3rem 0}
+.notegrid ul{padding-left:18px;color:var(--dim)}
+aside .small, .notegrid .small {line-height:1.6}
+.foot{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;color:var(--dim);font-size:12px}
+a{color:var(--aqua)}
+@media(max-width:760px){main{padding:15px 14px 36px}.topline{margin-bottom:24px}.bodygrid,.notegrid{grid-template-columns:1fr}.grid{gap:6px}.grid>div,.panel{padding:12px 11px;border-radius:13px}.metric-note{font-size:11px}.metric-label{font-size:12px}.panel-heading{flex-wrap:wrap}.chart .axis,.chart .legend{font-size:15px}th,td{padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><main>
+<header class="topline"><div class="brand"><strong>¶</strong> Quant Research Notebook / 01</div><span class="badge">Synthetic data</span></header>
+<p class="eyebrow">Risk model validation</p>
+<h1>Portfolio Tail Risk Lab</h1>
+<p class="deck">Compare three one-day risk forecasts, then see whether historical VaR actually contains losses at the stated confidence level.</p>
+<div class="herofoot"><span class="pill">3 risk estimators</span><span class="pill">250-session rolling window</span><span class="pill">1,254 held-out sessions</span></div>
+<section class="grid" aria-label="Current results">
+<div><p class="metric-label">Historical VaR</p><p class="metric-value" id="var">–</p><p class="metric-note">One-day loss threshold</p></div>
+<div><p class="metric-label">Historical ES</p><p class="metric-value" id="es">–</p><p class="metric-note">Mean loss in the worst tail</p></div>
+<div><p class="metric-label">Historical breaches</p><p class="metric-value" id="breaches">–</p><p class="metric-note" id="expected">Compared with nominal coverage</p></div>
+</section>
+<div class="bodygrid">
+<aside class="panel"><h2>Scenario</h2><p class="small">Try a clustered shock regime or adjust portfolio concentration. All paths are seeded and reproducible.</p>
+<label for="regime">Synthetic return regime</label>
+<select id="regime"><option value="stress">Volatility clusters + loss shocks</option><option value="calm">Stable correlated Gaussian</option></select>
+<label for="confidence">Confidence level</label>
+<select id="confidence"><option value=".95">95%</option><option selected value=".99">99%</option><option value=".995">99.5%</option></select>
+<label for="weights">Illustrative sleeve weights</label>
+<select id="weights"><option value=".3333333333333333,.3333333333333333,.3333333333333334">Equal weight</option><option value=".45,.45,.10">Bank-heavy: 45 / 45 / 10</option><option value=".15,.15,.70">Tech-heavy: 15 / 15 / 70</option></select>
+<div class="readout small" id="comment" aria-live="polite"></div>
+</aside>
+<div class="contentgrid">
+<section class="panel"><div class="panel-heading"><div><h2>Losses versus forecast</h2><p class="small">Historical VaR, final 260 test sessions</p></div><span class="pill">Loss as % of portfolio</span></div>
+<div id="chart" class="chart"></div>
+<div class="chart-key"><span style="--key:var(--aqua)">Realized synthetic loss</span><span style="--key:var(--gold)">Prior-window historical VaR</span><span style="--key:var(--rose)">Breach</span></div>
+<p class="caption">A breach means loss exceeded a forecast made using only earlier sessions. Negative loss represents a gain.</p>
+</section>
+<section class="panel"><div class="panel-heading"><div><h2>Model comparison</h2><p class="small">Current forecasts using the most recent 250 synthetic sessions</p></div></div>
+<table aria-label="VaR and ES by model"><thead><tr><th scope="col">Method</th><th scope="col" class="num">VaR</th><th scope="col" class="num">ES</th></tr></thead>
+<tbody id="model-rows"></tbody></table>
+<p class="caption">Gaussian and Monte Carlo use the same fitted mean and volatility, so their estimates should be close. Monte Carlo draws are finite and seeded.</p>
+</section>
+</div></div>
+<div class="notegrid">
+<section class="panel"><p class="eyebrow">Method</p><h2>How it works</h2>
+<ul><li>Three correlated synthetic sleeves stand in for JPM, MS and AAPL. No asset prices or credentials are fetched.</li><li>Historical uses the empirical loss tail; Gaussian uses an analytical normal tail; Monte Carlo samples 12,000 losses from the fitted normal model.</li><li>Rolling historical coverage is computed out of sample. The window advances one day at a time, without looking ahead.</li></ul></section>
+<section class="panel"><p class="eyebrow">Original project</p><h2>What the research found</h2>
+<p class="small">In the separate JPM/MS/AAPL study, rolling 99% historical VaR registered <strong>23 breaches in 1,254 sessions</strong> versus <strong>12.5 expected</strong> (Kupiec <em>p</em> = 0.008), indicating poor full-window coverage. Those historical results are cited for context and are <strong>not</strong> generated by this synthetic dashboard.</p>
+</section></div>
+<footer class="foot">Built by Prabhav Jatin Patel · Educational model validation · Not investment advice</footer>
+</main>
+<script>'use strict';
+// Fixed-seed normal variates: the fixture is reproducible and entirely synthetic.
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function normal(random) {
+  let spare;
+  return () => {
+    if (spare !== undefined) { const value = spare; spare = undefined; return value; }
+    const radius = Math.sqrt(-2 * Math.log(1 - random()));
+    const theta = 2 * Math.PI * random();
+    spare = radius * Math.sin(theta);
+    return radius * Math.cos(theta);
+  };
+}
+function moments(values) {
+  let average = 0, q = 0, n = 0;
+  for (const x of values) {
+    const d = x - average;
+    average += d / ++n;
+    q += d * (x - average);
+  }
+  return {average, sd: Math.sqrt(q / Math.max(1,n-1))};
+}
+function tail(values, confidence) {
+  const sorted = values.slice().sort((a,b) => a-b);
+  const n = sorted.length;
+  const q = sorted[Math.ceil(n*confidence)-1];
+  const expectedTailCount = n*(1-confidence);
+  const full = Math.floor(expectedTailCount);
+  const fraction = expectedTailCount-full;
+  let sum = 0;
+  for (let i=0;i<full;i++) sum += sorted[n-1-i];
+  return {var:q, es:(sum+fraction*sorted[n-1-full])/expectedTailCount};
+}
+function gaussian(values, confidence) {
+  const z = confidence === .95 ? 1.644853626951 : confidence === .99 ? 2.326347874041 : 2.575829303549;
+  const {average,sd} = moments(values);
+  return {var:average+z*sd,es:average+sd*Math.exp(-.5*z*z)/(Math.sqrt(2*Math.PI)*(1-confidence)),average,sd};
+}
+function makeLosses(regime, weights) {
+  const random = rng(9116), z = normal(random), out = [];
+  for (let i=0; i<1504; i++) {
+    const market = z(), bank = z(), jpm = z(), ms = z(), tech = z();
+    const jump = random();
+    const stress = regime==='stress';
+    const scale = stress && (i>1060 && i<1210 || i>1440) ? 1.62 : 1;
+    const shock = stress && jump < .024 ? -(.025 + .02*(1-jump/.024)) : 0;
+    const a = scale*(.0095*market+.0067*bank+.007*jpm)+shock;
+    const b = scale*(.0105*market+.0085*bank+.009*ms)+shock*1.1;
+    const c = scale*(.0118*market+.012*tech)+shock*1.18;
+    out.push(-100*(weights[0]*a+weights[1]*b+weights[2]*c));
+  }
+  return out;
+}
+function analyze(regime, weights, confidence, window=250) {
+  const losses = makeLosses(regime,weights);
+  const rows=[];
+  for (let i=window;i<losses.length;i++) {
+    const v=tail(losses.slice(i-window,i),confidence).var;
+    rows.push({loss:losses[i],var:v,breach:losses[i]>v});
+  }
+  const latest=losses.slice(-window), g=gaussian(latest,confidence), z=normal(rng(4391));
+  const draws=Array.from({length:12000},()=>g.average+g.sd*z());
+  return {rows, historical:tail(latest,confidence), normal:g, mc:tail(draws,confidence), exceptions:rows.filter(r=>r.breach).length};
+}
+if (typeof module!=='undefined') module.exports={rng,normal,tail,gaussian,makeLosses,analyze};
+</script>
+<script>
+const byId=id=>document.getElementById(id);
+const pct=x=>x.toFixed(2)+'%';
+const series=(rows,k,x,y)=>rows.map((r,i)=>[i?'L':'M',x(i).toFixed(2),y(r[k]).toFixed(2)].join(' ')).join(' ');
+function showChart(rows){
+ const tailRows=rows.slice(-260), size=[720,276], pad=[53,14,13,33];
+ const w=size[0]-pad[0]-pad[1],h=size[1]-pad[2]-pad[3];
+ const min=Math.min(0,...tailRows.map(r=>r.loss)),max=Math.max(1,...tailRows.flatMap(r=>[r.loss,r.var]));
+ const low=Math.floor(min),high=Math.ceil(max), span=high-low;
+ const x=i=>pad[0]+w*i/(tailRows.length-1),y=v=>pad[2]+h*(high-v)/span;
+ const grids=Array.from({length:5},(_,i)=>{const v=high-span*i/4,p=y(v);return '<path class="gridline" d="M'+pad[0]+' '+p+'H'+(pad[0]+w)+'"/><text class="axis" x="'+(pad[0]-8)+'" y="'+(p+4)+'" text-anchor="end">'+v.toFixed(1)+'%</text>'}).join('');
+ const ticks=[0,64,129,194,259].map(i=>'<text class="axis" x="'+x(i)+'" y="'+(size[1]-8)+'" text-anchor="middle">'+(rows.length-259+i)+'</text>').join('');
+ const dots=tailRows.map((r,i)=>r.breach?'<circle cx="'+x(i)+'" cy="'+y(r.loss)+'" r="3.6" fill="#ff9eae"/>':'').join('');
+ byId('chart').innerHTML='<svg viewBox="0 0 '+size.join(' ')+'" role="img" aria-label="Synthetic one-day realized losses and rolling historical Value at Risk; points mark violations">'+grids+'<path d="'+series(tailRows,'loss',x,y)+'" fill="none" stroke="#8ed4f6" stroke-width="1.05" opacity=".8"/><path d="'+series(tailRows,'var',x,y)+'" fill="none" stroke="#ffd184" stroke-width="2"/>'+dots+ticks+'</svg>';
+}
+function render(){
+ const confidence=Number(byId('confidence').value);
+ const result=analyze(byId('regime').value,byId('weights').value.split(',').map(Number),confidence);
+ const count=result.exceptions, expected=result.rows.length*(1-confidence);
+ byId('var').textContent=pct(result.historical.var);
+ byId('es').textContent=pct(result.historical.es);
+ byId('breaches').textContent=count+' / '+result.rows.length.toLocaleString();
+ byId('expected').textContent=expected.toFixed(1)+' expected from nominal coverage';
+ byId('comment').textContent='Synthetic results: '+(100*count/result.rows.length).toFixed(2)+'% of held-out sessions breached historical VaR, versus a nominal '+(100*(1-confidence)).toFixed(1)+'% breach rate.';
+ byId('model-rows').innerHTML=[['Historical simulation',result.historical],['Gaussian variance–covariance',result.normal],['Gaussian Monte Carlo',result.mc]].map(([name,{var:q,es}])=>'<tr><th scope="row">'+name+'</th><td class="num">'+pct(q)+'</td><td class="num">'+pct(es)+'</td></tr>').join('');
+ showChart(result.rows);
+}
+for(const id of ['regime','confidence','weights'])byId(id).addEventListener('change',render);
+render();
+</script></body></html>
