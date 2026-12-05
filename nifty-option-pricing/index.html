@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive research demo comparing Black–Scholes and seeded Monte Carlo under constant, rolling, and GARCH volatility scenarios. Synthetic data only.">
+<title>NIFTY Option Pricing Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0c131b;--card:#111c27;--border:#26394a;--text:#f2f8fc;--muted:#a9bac9;--cyan:#6be7d6;--blue:#8abaff;--gold:#ffd28a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#183247 0%,var(--bg) 60%);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:1210px;margin:auto;padding:28px clamp(15px,5vw,55px) 44px}header{padding:29px 0 25px}.eyebrow{font-size:.78rem;letter-spacing:.12em;color:var(--cyan);font-weight:700}.pill{border:1px solid #407066;border-radius:999px;padding:4px 9px;font-size:.75rem;color:#8ae7d9;margin-left:8px;white-space:nowrap}h1{font-size:clamp(2.5rem,7vw,4.5rem);letter-spacing:-.065em;line-height:1.02;margin:.25em 0}h2{font-size:1.15rem;letter-spacing:-.02em;margin:0 0 .65rem}p{margin:.3rem 0}.lede{color:var(--muted);max-width:825px;font-size:1.08rem}.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:clamp(13px,2vw,22px);min-width:0}.grid{display:grid;grid-template-columns:minmax(232px,280px) 1fr;gap:16px;align-items:start}.stack{display:grid;gap:16px;min-width:0}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}.wide{grid-column:1/-1}label{display:block;color:var(--muted);font-size:.79rem}input,select,button{font:inherit}input,select{width:100%;padding:7px 8px;margin-top:3px;background:#0b141d;color:var(--text);border:1px solid #3d566b;border-radius:8px;font-size:.91rem}button{border:none;border-radius:10px;padding:9px 10px;background:var(--cyan);font-weight:750;color:#092120;cursor:pointer}button.secondary{background:#21374a;color:var(--text)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.small{font-size:.82rem;color:var(--muted)}.chart{width:100%;display:block;margin:7px 0 2px}.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.77rem;color:var(--muted)}.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}th,td{padding:9px 8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead{font-size:.75rem;color:var(--muted)}tbody tr{border-top:1px solid var(--border)}.readout{border-left:3px solid var(--cyan);padding-left:12px;margin-top:12px;color:var(--muted);font-size:.84rem}.pillbox{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.status{color:var(--cyan);font-size:.77rem;font-weight:700}details summary{cursor:pointer;font-weight:700}details p{font-size:.87rem;color:var(--muted);margin-top:9px}a{color:var(--blue)}footer{font-size:.8rem;color:var(--muted);margin-top:18px}.error{color:var(--gold);font-size:.82rem;min-height:1.3em}svg text{font-family:system-ui,sans-serif}@media(max-width:760px){.grid{grid-template-columns:1fr}.form{grid-template-columns:repeat(2,1fr)}header{padding-top:13px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><main>
+<header><span class="eyebrow">PRABHAV PATEL · QUANT RESEARCH</span><span class="pill">Synthetic data</span><h1>NIFTY Option Pricing Lab</h1><p class="lede">Hold the contract fixed. Change the volatility input. See how three scenarios move a European option’s model price, and how closely Monte Carlo matches Black–Scholes.</p></header>
+<div class="grid">
+<section class="card"><h2>Contract inputs</h2>
+<form id="controls" class="form">
+<label>Option <select name="side"><option value="call">European call</option><option value="put">European put</option></select></label>
+<label>Synthetic history <select name="regime"><option value="shock">Recent shock</option><option value="quiet">Quiet market</option><option value="cool">Cooling from shock</option></select></label>
+<label>Spot (index points)<input name="spot" type="number" min="1" max="1000000" step="any" value="24000" required></label>
+<label>Strike (index points)<input name="strike" type="number" min="1" max="1000000" step="any" value="24000" required></label>
+<label>Expiry (calendar days)<input name="days" type="number" min="1" max="730" value="30" required></label>
+<label>Flat annual rate (%)<input name="rate" type="number" min="-10" max="40" step="0.1" value="6.5" required></label>
+<label>Constant vol. (%)<input name="constant" type="number" min="1" max="100" step="0.1" value="18" required></label>
+<label>Monte Carlo paths<select name="paths"><option>2000</option><option selected>20000</option><option>100000</option></select></label>
+<label class="wide">Seed (integer)<input name="seed" type="number" min="1" max="2147483647" step="1" value="2026" required></label>
+<button type="submit">Run comparison</button><button class="secondary" type="reset">Reset</button>
+</form>
+<p id="error" class="error" role="alert"></p><p class="small">European exercise, no dividends. Prices are modeled index points, not quotes or contract cash values.</p></section>
+<div class="stack">
+<section class="card" aria-labelledby="results-title"><div class="pillbox"><h2 id="results-title">Scenario results</h2><span id="stamp" class="status" aria-live="polite"></span></div>
+<div class="scroll"><table><thead><tr><th scope="col">Volatility input</th><th scope="col">Annual vol.</th><th scope="col">Black–Scholes</th><th scope="col">Monte Carlo</th><th scope="col">95% MC interval</th></tr></thead><tbody id="out"></tbody></table></div>
+<p class="readout" id="interpret" aria-live="polite"></p></section>
+<section class="card" aria-labelledby="chart-title"><h2 id="chart-title">Volatility through the synthetic history</h2><p class="small">Annualized estimates after each close. The last estimate from each curve becomes a pricing input.</p>
+<svg class="chart" id="chart" viewBox="0 0 680 225" role="img" aria-label="Annualized volatility curves across synthetic trading sessions"></svg>
+<div class="legend"><span><b style="background:#6be7d6"></b>Constant</span><span><b style="background:#8abaff"></b>21-day rolling</span><span><b style="background:#ffd28a"></b>GARCH(1,1)</span></div></section>
+<section class="card"><details><summary>Method and limits</summary>
+<p><b>Constant:</b> user-selected annualized volatility. <b>21-day rolling:</b> sample standard deviation of synthetic log returns × √252. <b>GARCH(1,1):</b> daily variance recursion h<sub>t+1</sub> = ω + αr<sub>t</sub>² + βh<sub>t</sub>, with fixed α = .10, β = .86 and a 16% annualized long-run anchor. The parameters are chosen for illustration, not fitted to market data. See <a href="https://scholars.duke.edu/publication/1227936">Bollerslev (1986)</a>.</p>
+<p><b>Pricing:</b> each estimate is frozen over the option horizon; Black–Scholes and seeded Monte Carlo therefore price the same constant-volatility GBM in each row. The runs share the same normal shocks for cleaner scenario comparisons. The confidence interval estimates Monte Carlo sampling uncertainty only. Calendar time uses days/365.</p>
+<p><b>Interpretation:</b> these are sensitivity scenarios, not a calibrated risk-neutral GARCH option model, historical validation, live NIFTY data, or evidence of market mispricing. No trading or brokerage connection.</p></details></section>
+</div></div><footer>Independent portfolio demonstration · All prices and return histories are generated locally in your browser.</footer>
+</main>
+<script>
+"use strict";
+const byId=(id)=>document.getElementById(id);
+const figures=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2});
+const pp=(n)=>figures.format(n);
+const PALETTE=['#6be7d6','#8abaff','#ffd28a'];
+const NAMES=['Constant','21-day rolling','GARCH(1,1)'];
+function rand32(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^(s>>>15),1|s);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};}
+function normal(random){const a=Math.max(random(),Number.EPSILON);return Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*random());}
+function ncdf(x){const z=Math.abs(x),t=1/(1+0.2316419*z);const u=1-Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+1.330274429*t))));return x<0?1-u:u;}
+function blackScholes(c,sigma){const T=c.days/365,D=Math.exp(-c.rate*T),v=sigma*Math.sqrt(T),d1=(Math.log(c.spot/c.strike)+(c.rate+sigma*sigma/2)*T)/v,d2=d1-v;return Math.max(0,c.side==='call'?c.spot*ncdf(d1)-c.strike*D*ncdf(d2):c.strike*D*ncdf(-d2)-c.spot*ncdf(-d1));}
+function histories(regime,seed){const random=rand32(seed^0xd1b54a35);const anchor=.16*.16/252,alpha=.10,beta=.86,omega=(1-alpha-beta)*anchor;let variance=anchor;const returns=[],rolling=[],garch=[];
+ for(let i=0;i<126;i++){const s=regime==='quiet'?.13:regime==='cool'?(i>=60&&i<92?.38:.12):(i<100?.14:.40);const r=s/Math.sqrt(252)*normal(random);returns.push(r);variance=omega+alpha*r*r+beta*variance;garch.push(Math.sqrt(variance*252));if(i<20){rolling.push(null);continue;}const w=returns.slice(-21),m=w.reduce((a,b)=>a+b,0)/21;rolling.push(Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/20*252));}return{rolling,garch};}
+function compare(c){const h=histories(c.regime,c.seed),sigmas=[c.constant,h.rolling.at(-1),h.garch.at(-1)];const T=c.days/365,discount=Math.exp(-c.rate*T),rng=rand32(c.seed);
+ const acc=sigmas.map(s=>({drift:(c.rate-.5*s*s)*T,scale:s*Math.sqrt(T),mean:0,m2:0}));
+ for(let n=1;n<=c.paths;n++){const z=normal(rng);for(const a of acc){const p=c.spot*Math.exp(a.drift+a.scale*z),payoff=discount*Math.max(0,c.side==='call'?p-c.strike:c.strike-p);const delta=payoff-a.mean;a.mean+=delta/n;a.m2+=delta*(payoff-a.mean);}}
+ return{h,rows:acc.map((a,i)=>{const se=Math.sqrt(a.m2/(c.paths-1)/c.paths);return{s:sigmas[i],bs:blackScholes(c,sigmas[i]),mc:a.mean,se,low:Math.max(0,a.mean-1.96*se),high:a.mean+1.96*se};})};}
+function graph(h,constant){const flat=h.garch.map(()=>constant),all=[flat,h.rolling,h.garch];const yTop=Math.max(.20,Math.ceil(Math.max(...all.flat().filter(v=>v!==null))/.10)*.10),x=i=>50+i*608/(flat.length-1),y=v=>191-167*v/yTop;let g='';
+ for(let i=0;i<=4;i++){const v=yTop*i/4,Y=y(v);g+='<line x1="50" y1="'+Y+'" x2="658" y2="'+Y+'" stroke="#2b4051"/><text x="40" y="'+(Y+4)+'" fill="#a9bac9" font-size="12" text-anchor="end">'+Math.round(v*100)+'%</text>';}
+ for(const i of [0,31,62,93,125])g+='<text x="'+x(i)+'" y="214" fill="#a9bac9" font-size="12" text-anchor="middle">'+(i+1)+'</text>';
+ all.forEach((s,j)=>{const points=s.map((v,i)=>v===null?'':x(i).toFixed(1)+','+y(v).toFixed(1)).filter(Boolean).join(' ');g+='<polyline fill="none" stroke="'+PALETTE[j]+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="'+points+'"/>';});
+ byId('chart').innerHTML=g;}
+function read(form){const n=(k)=>Number(form.elements.namedItem(k).value);return{side:form.elements.namedItem("side").value,regime:form.elements.namedItem("regime").value,spot:n('spot'),strike:n('strike'),days:n('days'),rate:n('rate')/100,constant:n('constant')/100,seed:n('seed'),paths:n('paths')};}
+function render(){const form=byId('controls');if(!form.checkValidity()){byId('error').textContent='Check the input ranges and try again.';return;}byId('error').textContent='';const c=read(form),{h,rows}=compare(c),idx=[0,1,2].sort((i,j)=>rows[j].bs-rows[i].bs),gap=rows[idx[0]].bs-rows[idx[2]].bs;
+ byId('out').innerHTML=rows.map((r,i)=>'<tr><th scope="row" style="color:'+PALETTE[i]+'">'+NAMES[i]+'</th><td>'+pp(r.s*100)+'%</td><td>'+pp(r.bs)+'</td><td>'+pp(r.mc)+'</td><td>'+pp(r.low)+' to '+pp(r.high)+'</td></tr>').join('');
+ byId('stamp').textContent=c.paths.toLocaleString('en-IN')+' paths · seed '+c.seed;
+ byId('interpret').textContent=NAMES[idx[0]]+' gives the highest Black–Scholes value. The range across the three pricing inputs is '+pp(gap)+' index points for the same contract. Each MC interval is sampling uncertainty, not model risk.';
+ graph(h,c.constant);}
+byId('controls').addEventListener('submit',(e)=>{e.preventDefault();render();});byId('controls').addEventListener('reset',()=>setTimeout(render,0));render();
+</script></body></html>
