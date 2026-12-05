@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive, read-only BTC/USDT market microstructure and paper-position demo.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src wss://data-stream.binance.vision">
+<title>Order Book Lab | Prabhav Jatin Patel</title>
+<style>
+:root{color-scheme:dark;--base:#09111b;--panel:#101c29;--border:#27374a;--text:#edf5fe;--muted:#a6b6cb;--cyan:#8ee6ff;--green:#8cf3bc;--red:#ffa9b7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#142f43,var(--base) 48%);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:38px 22px 45px}header{padding:8px 0 10px}h1{margin:5px 0;font-size:clamp(38px,7vw,69px);line-height:1.02;letter-spacing:-.055em}h2{font-size:20px;margin:0 0 12px;letter-spacing:-.02em}.eyebrow{color:var(--cyan);letter-spacing:.15em;font-size:12px;font-weight:760}.intro{max-width:690px;color:var(--muted);font-size:17px}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 16px}.status{border:1px solid var(--border);border-radius:999px;padding:5px 11px;color:var(--cyan);font-weight:680;font-size:13px}.status[data-mode="live"]{color:var(--green)}.status[data-mode="sample"]{color:#ffe2a0}button{border:1px solid var(--border);border-radius:8px;padding:7px 12px;background:#192a3c;color:var(--text);font:inherit;font-size:13px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--cyan)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px}.card span,.sub,.muted{color:var(--muted);font-size:13px}.card strong{display:block;font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums;white-space:nowrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.order{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bid{color:var(--green)}.ask{color:var(--red)}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}th,td{padding:5px 3px;border-bottom:1px solid #26384a}th{color:var(--muted);font-weight:550}svg{width:100%;height:130px;display:block}.event{font-size:13px;padding:5px 0;border-top:1px solid #26384a}.explainer{margin-top:12px}.explainer p{margin:.5em 0}a{color:var(--cyan)}footer{margin-top:16px}.price{color:var(--cyan)}@media(max-width:650px){main{padding-top:23px}.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.card,.panel{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">RESEARCH DEMO / BTC–USDT</div><h1>Order Book Lab</h1><p class="intro">See how changes in the bid and ask queues become a signal, then a simulated position. Built by Prabhav Jatin Patel as a public companion to a private C++ market microstructure project.</p></header>
+<div class="bar"><span class="status" id="status" aria-live="polite">Connecting to public market data</span><button id="live">Connect live feed</button><button id="sample">Try sample replay</button><button id="pause">Pause</button></div>
+<section class="metrics" aria-label="Market and paper position">
+<div class="card"><span>Mid price · USDT</span><strong class="price" id="mid">—</strong></div>
+<div class="card"><span>Spread · basis points</span><strong id="spread">—</strong></div>
+<div class="card"><span>5-level imbalance</span><strong id="imb">—</strong></div>
+<div class="card"><span>Paper position</span><strong id="position">Flat</strong></div>
+</section>
+<div class="grid">
+<section class="panel"><h2>Top of book</h2><div class="order"><table><caption class="bid">Bids</caption><thead><tr><th>Price</th><th>BTC</th></tr></thead><tbody id="bids"></tbody></table><table><caption class="ask">Asks</caption><thead><tr><th>Price</th><th>BTC</th></tr></thead><tbody id="asks"></tbody></table></div><p id="stamp" class="sub">Waiting for a valid snapshot.</p></section>
+<section class="panel"><h2>Imbalance &amp; paper fills</h2><svg viewBox="0 0 360 120" role="img" aria-label="Recent order-book imbalance over time"><path d="M0 60H360 M0 44H360 M0 76H360" stroke="#35475e" stroke-dasharray="4 4" fill="none"/><polyline id="chart" points="" stroke="#8ee6ff" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><p class="sub">Position changes use simulated bid/ask fills and 4 bps per-side fees.</p><div id="events" class="muted">No simulated fills yet.</div></section>
+</div>
+<section class="panel explainer"><h2>How to read it</h2><p><b>Signal:</b> Sum the BTC size across the first five bids and asks. Imbalance is (bid size − ask size) ÷ (bid size + ask size). Three consecutive updates above +0.28 or below −0.28 open a long or short simulation; a move toward zero closes it.</p><p><b>What’s different from the C++ project:</b> This browser demo reads top-five snapshots from Binance’s public spot stream and uses a simplified signal. The private engine separately reconstructs the book from snapshots and incremental updates, tests sequence-gap recovery, and computes 13 features. Synthetic replay is labeled when used.</p><p class="muted">No brokerage or exchange account connection, no real orders, and no claim of trading performance. Each session is temporary. <a href="https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams">Market-data documentation</a></p></section>
+<footer class="muted">Independent engineering project · Read-only public market data · Paper execution only</footer>
+</main>
+<script>
+"use strict";
+const E = id => document.getElementById(id);
+const F = x => x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed = x => (x>=0?"+":"")+x.toFixed(3);
+const feed = "wss://data-stream.binance.vision/ws/btcusdt@depth5@100ms";
+let ws, timer, guard, mode="", paused=false, cycle=0, last=0, seq=0, lastRender=0, points=[], fills=[], pos=0, entry=0, run=0, step=0;
+function label(s){E("status").textContent=s;E("status").dataset.mode=mode}
+function clear(){let old=ws;ws=null;if(old)old.close();clearInterval(timer);clearTimeout(guard);}
+function reset(m){cycle++;clear();mode=m;paused=false;last=0;seq=0;lastRender=0;points=[];fills=[];pos=0;entry=0;run=0;step=0;E("pause").textContent="Pause";for(const k of ["mid","spread","imb"])E(k).textContent="—";E("position").textContent="Flat";E("position").className="";E("chart").setAttribute("points","");for(const k of ["bids","asks"])E(k).replaceChildren();E("stamp").textContent="Waiting for a valid snapshot.";E("events").textContent="No simulated fills yet.";}
+function read(a, side){if(!Array.isArray(a)||a.length!==5)return null;const v=a.map(level=>Array.isArray(level)?[Number(level[0]),Number(level[1])]:[NaN,NaN]);return v.every(([p,q],i)=>Number.isFinite(p)&&Number.isFinite(q)&&p>0&&q>0&&(!i||(p-v[i-1][0])*side>0))?v:null;}
+function market(d){const b=read(d.bids,-1),a=read(d.asks,1);if(!b||!a||b[0][0]>=a[0][0])return;
+ const u=Number(d.lastUpdateId);if(!Number.isSafeInteger(u)||u<=seq)return;seq=u; last=Date.now();
+ if(paused)return;
+ const bid=b[0][0],ask=a[0][0],mid=(bid+ask)/2;
+ const sum=arr=>arr.reduce((k,l)=>k+l[1],0);
+ const B=sum(b),A=sum(a), im=(B-A)/(B+A);
+ if(!Number.isFinite(im))return;
+ run=im>.28?Math.max(0,run)+1:im<-.28?Math.min(0,run)-1:0;
+ if(pos && (pos===1?im<.10:im>-.10)){const exit=pos===1?bid:ask;const pnl=(exit-entry)*pos-(entry+exit)*.0004; log("Closed "+(pos===1?"long":"short")+" @ "+F(exit)+" · "+(pnl>=0?"+":"−")+F(Math.abs(pnl))+" USDT per 1 BTC");pos=0;run=0;}
+ else if(!pos&&Math.abs(run)>=3){pos=Math.sign(run);entry=pos===1?ask:bid;log("Opened "+(pos===1?"long":"short")+" @ "+F(entry)+" (paper)");}
+ if(last-lastRender<200)return;lastRender=last;points.push(im);if(points.length>115)points.shift();
+ E("mid").textContent=F(mid);E("spread").textContent=((ask-bid)/mid*10000).toFixed(2);E("imb").textContent=signed(im);
+ E("position").textContent=pos===1?"Long":pos===-1?"Short":"Flat";E("position").className=pos===1?"bid":pos===-1?"ask":"";
+ for(const [k,list] of [["bids",b],["asks",a]]){E(k).replaceChildren(...list.map(([p,q])=>{const tr=document.createElement("tr");for(const val of [F(p),q.toFixed(4)]){const td=document.createElement("td");td.textContent=val;tr.append(td)}return tr}));}
+ E("chart").setAttribute("points",points.map((p,i)=>(i*360/114).toFixed(2)+","+(60-54*p).toFixed(2)).join(" "));
+ E("stamp").textContent=(mode==="live"?"Last received ":"Synthetic snapshot ")+(mode==="live"?new Date(last).toISOString().slice(11,19)+" UTC":"#"+seq);
+}
+function log(t){fills.unshift(t);if(fills.length>3)fills.pop();E("events").replaceChildren(...fills.map(s=>{const d=document.createElement("div");d.className="event";d.textContent=s;return d}));}
+function offline(){clear();mode="offline";label("Live feed unavailable · try sample replay");E("stamp").textContent=last?"Feed stopped. The last snapshot is not current.":"No live snapshot received.";}
+function live(){reset("connecting");label("Connecting to Binance public market data");const token=cycle;
+ try{ws=new WebSocket(feed)}catch{offline();return}
+ ws.onmessage=e=>{if(token!==cycle||!ws)return;try{market(JSON.parse(e.data))}catch{return}if(last&&mode==="connecting"){mode="live";label("Live market data · paper only");E("stamp").textContent="Last received "+new Date(last).toISOString().slice(11,19)+" UTC";}};
+ ws.onclose=()=>{if(token===cycle&&ws)offline()};
+ ws.onerror=()=>{if(token===cycle&&ws)offline()};
+ guard=setTimeout(()=>{if(token===cycle&&!last)offline()},6500);
+ timer=setInterval(()=>{if(last&&Date.now()-last>6500)offline()},2500);
+}
+function sample(){reset("sample");label("Sample replay · synthetic data");const next=()=>{const n=++step;if(paused)return;const mid=68000+9*Math.sin(n/4)+3*Math.sin(n/2.7);const tilt=.67*Math.sin(n/5);const make=(s,weight)=>Array.from({length:5},(_,i)=>[mid+s*(.5+i*.5),(.65+.2*Math.sin(n/8+i))*(1+weight)]);market({lastUpdateId:n,bids:make(-1,tilt),asks:make(1,-tilt)})};next();timer=setInterval(next,270);}
+E("live").onclick=live;E("sample").onclick=sample;E("pause").onclick=()=>{if(!["live","sample"].includes(mode))return;paused=!paused;run=0;E("pause").textContent=paused?"Resume":"Pause";label(paused?"Paused · "+(mode==="live"?"live source":"synthetic sample"):(mode==="live"?"Live market data · paper only":"Sample replay · synthetic data"));};
+live();
+</script>
+</body></html>
