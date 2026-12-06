@@ -86,9 +86,11 @@ a{color:var(--aqua)}
 </div></div>
 <div class="notegrid">
 <section class="panel"><p class="eyebrow">Method</p><h2>What is being tested?</h2>
+<p class="small"><strong>Research question:</strong> Can one simulation consistently price different payoff rules, and can a related closed-form payoff make a noisier estimate more precise?</p>
 <ul><li>European call: compare with Black–Scholes under the same no-dividend assumptions.</li><li>Asian call: use the geometric-Asian closed form and a control coefficient estimated on a separate seeded pilot sample. The pricing sample is independent of the pilot draws.</li><li>Barrier calls: split the European payoff into complementary discrete up-and-in and up-and-out claims. No between-observation hits are assumed.</li></ul></section>
 <section class="panel"><p class="eyebrow">Original project</p><h2>Why the control helps</h2>
-<p class="small">The geometric and arithmetic average payoffs move closely together. Subtracting the geometric payoff’s simulation error can make the arithmetic-Asian estimate more precise. In a separate project run, the standard error fell from <strong>0.1340 to 0.0045 (about 30×)</strong> for the same pricing setup. This dashboard lets you test the mechanism under different, illustrative inputs rather than claiming to reproduce that exact run.</p>
+<p class="small">The geometric and arithmetic average payoffs move closely together. Subtracting the geometric payoff’s simulation error can make the arithmetic-Asian estimate more precise. In a separate project run, the standard error fell from <strong>0.1340 to 0.0045 (about 30×)</strong> for the same pricing setup. This dashboard lets you test the mechanism under different, illustrative inputs rather than claiming to reproduce that exact run. The intervals estimate sampling uncertainty under the model, not model error.</p>
+<p class="small">Method references: <a href="https://www.journals.uchicago.edu/doi/10.1086/260062">Black–Scholes</a> and <a href="https://www.sciencedirect.com/science/article/pii/0378426690900395">Kemna and Vorst on average-value options</a>.</p>
 </section></div>
 <footer class="foot">Built by Prabhav Jatin Patel · Educational pricing experiment · No market data or trades</footer>
 </main>

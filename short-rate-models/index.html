@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Short-Rate Models | Vasicek and CIR</title><meta name="description" content="Compare Vasicek and CIR short-rate model paths and read the public methodology."><style>*{box-sizing:border-box} :root{--bg:#0b1821;--panel:#13252f;--line:#2a4654;--ink:#e6f2f5;--dim:#afc3c9;--accent:#89e8c0;--blue:#8acffd;--amber:#ffcb80;--pink:#ffa9ad;color-scheme:dark;font:15px/1.53 system-ui,-apple-system,"Segoe UI",sans-serif} body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 20% 1%,#193b48,transparent 59%),var(--bg)} main{max-width:1120px;margin:auto;padding:24px 25px 55px} h1,h2,p{margin:0} h1{font-size:clamp(34px,7.1vw,76px);line-height:.99;letter-spacing:-.071em;max-width:870px;margin-bottom:15px} h2{font-size:21px;line-height:1.2;letter-spacing:-.022em;margin-bottom:5px}header{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:27px}.brand{font-weight:720;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.badge{border:1px solid var(--line);background:#14323e;color:var(--accent);font-size:11px;border-radius:99px;padding:6px 10px;white-space:nowrap}.eyebrow{font-size:11px;font-weight:760;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:8px}.deck{font-size:clamp(15px,2.2vw,20px);color:var(--dim);max-width:785px;margin-bottom:22px}.panel{background:linear-gradient(145deg,#172c36,var(--panel));border:1px solid var(--line);border-radius:15px;padding:16px 17px;min-width:0}.finding{margin-bottom:16px;padding:13px 16px;border-left:4px solid var(--accent)}.finding strong{color:var(--accent)}.small,.caption{font-size:13px;color:var(--dim)}.bodygrid{display:grid;grid-template-columns:minmax(222px,.68fr) minmax(0,1.8fr);gap:13px;align-items:start}.notes{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}.notes ul,.notes ol{padding-left:18px;color:var(--dim);font-size:14px;margin:.65rem 0 0}.notes li{margin:.49rem 0}label{display:flex;justify-content:space-between;gap:8px;margin:13px 0 4px;font-size:13px;font-weight:660}input[type=range]{accent-color:var(--accent);width:100%;margin:6px 0 8px}select{width:100%;background:#0b1b25;color:var(--ink);border:1px solid #4a6676;border-radius:7px;padding:6px;font:inherit}.chart svg{display:block;width:100%;height:auto}.axis{fill:var(--dim);font-size:13px;font-family:inherit}.gridline{stroke:#315262;stroke-width:1}.key{display:flex;flex-wrap:wrap;gap:6px 15px;margin:4px 0 8px;font-size:12px;color:var(--dim)}.key span::before{content:"";display:inline-block;width:9px;height:9px;background:var(--key);border-radius:2px;margin-right:5px}.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:11px 0}.stat{background:#10212b;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:12px;color:var(--dim)}.stat strong{display:block;color:var(--accent);font-size:19px;font-variant-numeric:tabular-nums}.readout{font-size:13px;color:var(--ink);border-left:3px solid var(--accent);background:#102a33;border-radius:0 8px 8px 0;margin-top:8px;padding:8px 10px} output,a{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}footer{margin-top:21px;border-top:1px solid var(--line);padding-top:10px;color:var(--dim);font-size:12px}@media(max-width:730px){main{padding:14px 12px 36px}.bodygrid,.notes{grid-template-columns:1fr}.panel{padding:12px;border-radius:12px}header{margin-bottom:22px}.axis{font-size:17px}}
+
+.sub{margin-top:10px;font-size:13px}</style></head>
+<body><main>
+<header><div class="brand">Prabhav Jatin Patel / Quant Research</div><span class="badge">Synthetic interactive demo</span></header>
+<p class="eyebrow">Stochastic interest-rate modeling</p><h1>Rates at the zero boundary</h1><p class="deck">Vasicek and Cox–Ingersoll–Ross (CIR) both pull rates toward a long-run level. Their treatment of volatility makes them behave differently when rates are near zero.</p>
+<section class="panel finding"><p class="eyebrow">Original project conclusion</p><p>Vasicek’s Gaussian shocks allow <strong>negative rates</strong>. Standard CIR started at a nonnegative rate stays <strong>nonnegative</strong>; its shock size shrinks as the rate approaches zero. Nonnegative is not the same as strictly positive.</p></section>
+<div class="bodygrid">
+<aside class="panel"><p class="eyebrow">Illustrative two-year paths</p><h2>Move the starting rate</h2><p class="small">The parameter values and trajectories here are illustrative, not the fitted project estimates or a forecast.</p>
+<label for="start"><span>Initial rate</span><output id="startOut" for="start">0.25%</output></label><input id="start" type="range" min="0" max="5" step=".05" value=".25">
+<label for="mode">Compare paths</label><select id="mode"><option value="both">Vasicek + CIR</option><option value="v">Vasicek only</option><option value="c">CIR only</option></select>
+<div class="statgrid"><div class="stat"><strong id="vHits">–</strong>Vasicek paths below zero</div><div class="stat"><strong id="cHits">–</strong>CIR paths below zero</div></div>
+<p class="readout" id="note" aria-live="polite"></p><p class="caption">200 seeded paths per model. The chart shows the first six of each chosen model, not selected by outcome.</p>
+</aside>
+<section class="panel"><p class="eyebrow">Weekly steps · Synthetic rates</p><h2>Simulated short-rate paths</h2><div id="chart" class="chart"></div><div class="key"><span style="--key:var(--pink)">Vasicek</span><span style="--key:var(--accent)">CIR</span><span style="--key:#849a9f">Zero line</span></div><p class="caption">Both use the same illustrative 1% long-run level and speed 0.9 per year. Vasicek uses an exact Gaussian step; CIR uses the same style of nonnegative projected Euler approximation as the project’s path illustration. Volatility parameters differ because the CIR shock term is proportional to the square root of the current rate.</p></section>
+</div>
+<div class="notes">
+<section class="panel"><p class="eyebrow">Original method</p><h2>How the project worked</h2><ol><li>Use a four-year sample of the 13-week Treasury-bill yield (^IRX) as an observable proxy for the unobservable instantaneous short rate.</li><li>Fit Vasicek using Gaussian conditional likelihood (an AR(1) fit). Fit CIR numerically using its noncentral chi-square transition density.</li><li>Compare simulated paths and model-implied yield curves. Use a separate illustrative low-rate setup to isolate the zero-boundary behaviour.</li></ol></section>
+<section class="panel"><p class="eyebrow">What it means</p><h2>Choose the boundary deliberately</h2><p class="small">Vasicek can represent negative-rate scenarios; CIR supports a nonnegative-rate model. That choice changes the range of possible simulated rates; it does not tell you which model forecasts this market better. A 13-week discount-yield series is not an instantaneous rate, and a one-factor fit can miss regime shifts and curve movements.</p><p class="sub"><a href="https://github.com/Prabhav-patel/Quant-Research-Lab/tree/main/05_Vasicek_CIR_RateModels">Original methodology and Python source</a></p></section>
+</div><footer>No historical yield data or empirical fit parameters are republished on this page.</footer>
+</main><script>'use strict';
+const el=id=>document.getElementById(id);
+function random(seed){return()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;}}
+function normals(seed){const rng=random(seed);return()=>Math.sqrt(-2*Math.log(1-rng()))*Math.cos(2*Math.PI*rng());}
+function graph(node,series,opt){
+ const w=720,h=280,p=[58,17,14,32],values=series.flatMap(x=>x.points);
+ const rawLo=Math.min(...values,opt.ref),rawHi=Math.max(...values,opt.ref),pad=(rawHi-rawLo||1)*.09,lo=rawLo-pad,hi=rawHi+pad;
+ const x=i=>p[0]+(w-p[0]-p[1])*i/(series[0].points.length-1),y=v=>p[2]+(h-p[2]-p[3])*(hi-v)/(hi-lo);
+ let grid='',labels='';
+ for(let i=0;i<=4;i++){const n=lo+(hi-lo)*i/4,yy=y(n);grid+='<path class="gridline" d="M'+p[0]+' '+yy+'H'+(w-p[1])+'"/><text class="axis" text-anchor="end" x="'+(p[0]-7)+'" y="'+(yy+4)+'">'+opt.yLabel(n)+'</text>';
+ const ii=Math.round(i*(series[0].points.length-1)/4);
+ labels+='<text class="axis" text-anchor="middle" x="'+x(ii)+'" y="'+(h-7)+'">'+opt.xLabel(ii)+'</text>';}
+ const path=series.map(s=>'<path fill="none" stroke="'+s.color+'" stroke-width="'+(s.width||1.6)+'" opacity="'+(s.opacity||1)+'" d="'+s.points.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ')+'"/>').join('');
+ const reference='<path fill="none" stroke="#849a9f" stroke-dasharray="4 5" d="M'+p[0]+' '+y(opt.ref)+'H'+(w-p[1])+'"/>';
+ node.innerHTML='<svg role="img" aria-label="'+opt.label+'" viewBox="0 0 '+w+' '+h+'">'+grid+reference+path+labels+'</svg>';
+}
+
+function simulate(start){
+ const dt=1/52,k=.9,theta=.01,v=.018,c=.15,decay=Math.exp(-k*dt),sd=v*Math.sqrt((1-decay**2)/(2*k)),Z=normals(72773),show={v:[],c:[]},counts={v:0,c:0};
+ for(let j=0;j<200;j++){
+  let a=start,b=start,hitA=false,hitB=false;const V=[100*a],C=[100*b];
+  for(let i=0;i<104;i++){const z=Z();a=theta+(a-theta)*decay+sd*z;b=Math.max(0,b+k*(theta-b)*dt+c*Math.sqrt(b*dt)*z);
+   if(a<0)hitA=true;if(b<0)hitB=true;
+   if(j<6){V.push(100*a);C.push(100*b);}
+  }
+  if(hitA)counts.v++;if(hitB)counts.c++;if(j<6){show.v.push(V);show.c.push(C);}
+ }
+ return {show,counts};
+}
+function render(){
+ const start=Number(el('start').value),data=simulate(start/100),mode=el('mode').value;
+ el('startOut').textContent=start.toFixed(2)+'%';el('vHits').textContent=data.counts.v+' / 200';el('cHits').textContent=data.counts.c+' / 200';
+ el('note').textContent='A path counts if any sampled weekly point falls below zero. CIR’s numeric step is explicitly projected to the nonnegative side.';
+ const sv=mode==='c'?[]:data.show.v.map(points=>({points,color:'#ffa9ad',opacity:.74})),sc=mode==='v'?[]:data.show.c.map(points=>({points,color:'#89e8c0',opacity:.7}));
+ graph(el('chart'),[...sv,...sc],{ref:0,xLabel:i=>i+' wk',yLabel:v=>v.toFixed(1)+'%',label:'Illustrative weekly Vasicek and CIR short rate paths with zero line'});
+}
+if(typeof document!=='undefined'){el('start').addEventListener('input',render);el('mode').addEventListener('change',render);render();}
+if(typeof module!=='undefined')module.exports={simulate};
+</script></body></html>
