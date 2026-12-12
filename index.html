@@ -7,11 +7,52 @@
 <title>Order Book Lab | Prabhav Jatin Patel</title>
 <style>
 :root{color-scheme:dark;--base:#09111b;--panel:#101c29;--border:#27374a;--text:#edf5fe;--muted:#a6b6cb;--cyan:#8ee6ff;--green:#8cf3bc;--red:#ffa9b7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#142f43,var(--base) 48%);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:38px 22px 45px}header{padding:8px 0 10px}h1{margin:5px 0;font-size:clamp(38px,7vw,69px);line-height:1.02;letter-spacing:-.055em}h2{font-size:20px;margin:0 0 12px;letter-spacing:-.02em}.eyebrow{color:var(--cyan);letter-spacing:.15em;font-size:12px;font-weight:760}.intro{max-width:690px;color:var(--muted);font-size:17px}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 16px}.status{border:1px solid var(--border);border-radius:999px;padding:5px 11px;color:var(--cyan);font-weight:680;font-size:13px}.status[data-mode="live"]{color:var(--green)}.status[data-mode="sample"]{color:#ffe2a0}button{border:1px solid var(--border);border-radius:8px;padding:7px 12px;background:#192a3c;color:var(--text);font:inherit;font-size:13px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--cyan)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px}.card span,.sub,.muted{color:var(--muted);font-size:13px}.card strong{display:block;font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums;white-space:nowrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.order{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bid{color:var(--green)}.ask{color:var(--red)}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}th,td{padding:5px 3px;border-bottom:1px solid #26384a}th{color:var(--muted);font-weight:550}svg{width:100%;height:130px;display:block}.event{font-size:13px;padding:5px 0;border-top:1px solid #26384a}.explainer{margin-top:12px}.explainer p{margin:.5em 0}a{color:var(--cyan)}footer{margin-top:16px}.price{color:var(--cyan)}@media(max-width:650px){main{padding-top:23px}.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.card,.panel{padding:12px}}
+.recovery{margin:24px 0 20px;padding:clamp(16px,3vw,26px);background:linear-gradient(145deg,#14263a,#101c29 70%);scroll-margin-top:18px}
+.recovery h2{font-size:clamp(25px,4vw,36px);line-height:1.12;margin:7px 0 6px;letter-spacing:-.03em}
+.recovery-intro{margin:0 0 15px;color:var(--muted);font-size:14px}
+.recovery-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0;margin:0 0 15px;list-style:none;font-size:12px}
+.recovery-steps li{padding:7px 8px;border-bottom:2px solid #334a60;color:var(--muted)}
+.recovery-steps [aria-current="step"]{border-color:var(--cyan);color:var(--text);font-weight:750}
+.recovery-books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.recovery-book{background:#0b1723;border:1px solid #2b4056;border-radius:10px;padding:10px 12px;min-width:0}
+.recovery-book h3{margin:0 0 4px;font-size:14px}.recovery-book table{text-align:left}.recovery-book td:last-child,.recovery-book th:last-child{text-align:right}
+.recovery-book .rec-price{color:var(--muted)}.recovery-book tr[data-changed="true"]{background:#40351d;color:#ffe3a4}
+.recovery-book tr[data-changed="true"] td{border-bottom-color:#78592a}
+.recovery-readout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;margin:12px 0 0;align-items:center}
+.recovery-readout p{margin:0}.recovery-state{display:block;font-weight:750;color:var(--cyan)}
+.recovery-state[data-tone="warn"]{color:#ffe2a0}.recovery-state[data-tone="good"]{color:var(--green)}
+.recovery-story{font-size:14px;color:var(--muted)}
+.recovery-button{background:#9ee5fa;color:#0b2332;border-color:#9ee5fa;font-weight:750;min-height:43px}
+.recovery-button:hover,.recovery-button:focus-visible{background:#c4f0fd;border-color:#c4f0fd}
+.recovery-button:disabled{opacity:.55;cursor:default}
+.recovery-reset{margin:8px 0 0;min-height:40px}.recovery-kicker{margin:0}
+@media(max-width:590px){.recovery-steps li{padding:6px 2px;font-size:11px}.recovery-book{padding:8px 7px}.recovery-book th,.recovery-book td{font-size:11px}.recovery-readout{grid-template-columns:1fr}.recovery-button{justify-self:start}}
+@media(max-width:325px){.recovery-books{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <main>
 <header><div class="eyebrow">RESEARCH DEMO / BTC–USDT</div><h1>Order Book Lab</h1><p class="intro">See how changes in the bid and ask queues become a signal, then a simulated position. Built by Prabhav Jatin Patel as a public companion to a C++ market microstructure project.</p></header>
+
+<section class="panel recovery" id="gap-recovery" aria-labelledby="recovery-title">
+<p class="eyebrow recovery-kicker">INTERACTIVE REPLAY / SYNTHETIC BTC–USDT</p>
+<h2 id="recovery-title">Same prices. Wrong depth.</h2>
+<p class="recovery-intro">Step through one dropped update. Watch the BTC size at 99.98 while the best bid and ask stay the same.</p>
+<ol class="recovery-steps" aria-label="Replay steps">
+<li aria-current="step">1. Snapshot</li><li>2. Drop update</li><li>3. Detect gap</li><li>4. Rebuild</li>
+</ol>
+<div class="recovery-books">
+<div class="recovery-book"><h3 id="rec-venue">Exchange book · #100</h3><table aria-labelledby="rec-venue"><thead><tr><th scope="col">Level</th><th scope="col">USDT</th><th scope="col">BTC</th></tr></thead><tbody id="rec-venue-rows"></tbody></table></div>
+<div class="recovery-book"><h3 id="rec-local">Local book · #100</h3><table aria-labelledby="rec-local"><thead><tr><th scope="col">Level</th><th scope="col">USDT</th><th scope="col">BTC</th></tr></thead><tbody id="rec-local-rows"></tbody></table></div>
+</div>
+<div class="recovery-readout">
+<div role="status" aria-live="polite" aria-atomic="true"><span id="rec-state" class="recovery-state">In sync</span><p id="rec-story" class="recovery-story">Both books start from snapshot #100.</p></div>
+<button type="button" class="recovery-button" id="rec-next">Drop update #101</button>
+</div>
+<button type="button" class="recovery-reset" id="rec-reset">Reset replay</button>
+<p class="sub">This example runs separately from the public-data and paper-position demo below. <a href="https://github.com/prabhav-patel-ops/order-book-lab/tree/main/source/hft-core">See the C++ core</a>.</p>
+</section>
 <div class="bar"><span class="status" id="status" aria-live="polite">Connecting to public market data</span><button id="live">Connect live feed</button><button id="sample">Try sample replay</button><button id="pause">Pause</button></div>
 <section class="metrics" aria-label="Market and paper position">
 <div class="card"><span>Mid price · USDT</span><strong class="price" id="mid">—</strong></div>
@@ -23,7 +64,7 @@
 <section class="panel"><h2>Top of book</h2><div class="order"><table><caption class="bid">Bids</caption><thead><tr><th>Price</th><th>BTC</th></tr></thead><tbody id="bids"></tbody></table><table><caption class="ask">Asks</caption><thead><tr><th>Price</th><th>BTC</th></tr></thead><tbody id="asks"></tbody></table></div><p id="stamp" class="sub">Waiting for a valid snapshot.</p></section>
 <section class="panel"><h2>Imbalance &amp; paper fills</h2><svg viewBox="0 0 360 120" role="img" aria-label="Recent order-book imbalance over time"><path d="M0 60H360 M0 44H360 M0 76H360" stroke="#35475e" stroke-dasharray="4 4" fill="none"/><polyline id="chart" points="" stroke="#8ee6ff" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><p class="sub">Position changes use simulated bid/ask fills and 4 bps per-side fees.</p><div id="events" class="muted">No simulated fills yet.</div></section>
 </div>
-<section class="panel explainer" aria-labelledby="read-the-book"><h2 id="read-the-book">How to read it</h2><p><b>Engineering question:</b> Can a local order book stay reliable as market updates arrive, drop, or repeat, and how does its queue imbalance behave when simulated fills include fees?</p><p><b>Signal:</b> Sum the BTC size across the first five bids and asks. Imbalance is (bid size − ask size) ÷ (bid size + ask size). Three consecutive updates above +0.28 or below −0.28 open a long or short simulation; a move toward zero closes it.</p><p><b>What’s different from the C++ project:</b> This browser demo reads top-five snapshots from Binance’s public spot stream and uses a simplified signal. The separate C++ engine reconstructs the book from a REST snapshot and incremental updates, checks ordering and zero-quantity deletions, rejects crossed books, recovers from sequence gaps, and computes 13 exploratory features. Those are correctness checks, not evidence that the signal predicts returns. Synthetic replay is labeled when used.</p><p class="muted">No brokerage or exchange account connection, no real orders, and no claim of trading performance. Each session is temporary. <a href="https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams">Market-data documentation</a> · <a href="https://github.com/prabhav-patel-ops/order-book-lab/tree/main/source/hft-core">Open-source C++ core and verification</a>. The full research backend stays local and private.</p></section>
+<details class="panel explainer"><summary>Technical notes</summary><p><b>Engineering question:</b> Can a local order book stay reliable as market updates arrive, drop, or repeat, and how does its queue imbalance behave when simulated fills include fees?</p><p><b>Signal:</b> Sum the BTC size across the first five bids and asks. Imbalance is (bid size − ask size) ÷ (bid size + ask size). Three consecutive updates above +0.28 or below −0.28 open a long or short simulation; a move toward zero closes it.</p><p><b>What’s different from the C++ project:</b> This browser demo reads top-five snapshots from Binance’s public spot stream and uses a simplified signal. The separate C++ engine reconstructs the book from a REST snapshot and incremental updates, checks ordering and zero-quantity deletions, rejects crossed books, recovers from sequence gaps, and computes 13 exploratory features. Those are correctness checks, not evidence that the signal predicts returns. Synthetic replay is labeled when used.</p><p class="muted">No brokerage or exchange account connection, no real orders, and no claim of trading performance. Each session is temporary. <a href="https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams">Market-data documentation</a> · <a href="https://github.com/prabhav-patel-ops/order-book-lab/tree/main/source/hft-core">Open-source C++ core and verification</a>. The full research backend runs locally.</p></details>
 <footer class="muted">Independent engineering project · Read-only public market data · Paper execution only · <a href="finance-projects/">All finance projects</a></footer>
 </main>
 <script>
@@ -66,6 +107,56 @@ function live(){reset("connecting");label("Connecting to Binance public market d
 }
 function sample(){reset("sample");label("Sample replay · synthetic data");const next=()=>{const n=++step;if(paused)return;const mid=68000+9*Math.sin(n/4)+3*Math.sin(n/2.7);const tilt=.67*Math.sin(n/5);const make=(s,weight)=>Array.from({length:5},(_,i)=>[mid+s*(.5+i*.5),(.65+.2*Math.sin(n/8+i))*(1+weight)]);market({lastUpdateId:n,bids:make(-1,tilt),asks:make(1,-tilt)})};next();timer=setInterval(next,270);}
 E("live").onclick=live;E("sample").onclick=sample;E("pause").onclick=()=>{if(!["live","sample"].includes(mode))return;paused=!paused;run=0;E("pause").textContent=paused?"Resume":"Pause";label(paused?"Paused · "+(mode==="live"?"live source":"synthetic sample"):(mode==="live"?"Live market data · paper only":"Sample replay · synthetic data"));};
+function gapReplay(){
+ const start={seq:100,asks:{'100.02':4},bids:{'100.00':6,'99.98':8}};
+ const clone=book=>({seq:book.seq,asks:{...book.asks},bids:{...book.bids}});
+ const update=(book,d)=>{
+  if(d.seq!==book.seq+1)return false;
+  book[d.side][d.price]=d.size;book.seq=d.seq;return true;
+ };
+ const first={seq:101,side:'bids',price:'99.98',size:3};
+ const second={seq:102,side:'asks',price:'100.02',size:5};
+ const stages=[
+  ['In sync','Both books start from snapshot #100.','Drop update #101','good'],
+  ['Local copy is stale','Update #101 reduces the bid at 99.98 from 8 BTC to 3 BTC. The local copy still shows 8 BTC.','Receive update #102','warn'],
+  ['Gap detected · local book frozen','Expected #101, received #102. The local book stops applying updates until a fresh snapshot is available.','Load fresh snapshot #102','warn'],
+  ['Recovered · books match','Snapshot #102 restores the 3 BTC bid and the 5 BTC ask. The next expected update is #103.','Replay complete','good']
+ ];
+ let exchange,local,step=0,frozen=false;
+ function render(){
+  for(const [where,book,label] of [['venue',exchange,'Exchange book'],['local',local,'Local book']]){
+   E('rec-'+where).textContent=label+' · #'+book.seq;
+   const levels=[['Best ask','100.02','asks'],['Best bid','100.00','bids'],['Deeper bid','99.98','bids']];
+   E('rec-'+where+'-rows').replaceChildren(...levels.map(([title,price,side])=>{
+    const tr=document.createElement('tr');
+    if(price==='99.98')tr.dataset.changed='true';
+    for(const [i,value] of [title,price,book[side][price].toFixed(2)].entries()){
+     const cell=document.createElement(i===0?'th':'td');
+     if(i===0)cell.scope='row';if(i===1)cell.className='rec-price';
+     cell.textContent=value;tr.append(cell);
+    }
+    return tr;
+   }));
+  }
+  const [title,description,button,tone]=stages[step];
+  E('rec-state').textContent=title;E('rec-state').dataset.tone=tone;E('rec-story').textContent=description;
+  E('rec-next').textContent=button;E('rec-next').disabled=step===3;
+  document.querySelectorAll('.recovery-steps li').forEach((li,i)=>{
+   if(i===step)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+  });
+ }
+ function resetReplay(){exchange=clone(start);local=clone(start);step=0;frozen=false;render();}
+ E('rec-next').addEventListener('click',()=>{
+  if(step===0){update(exchange,first);}
+  else if(step===1){update(exchange,second);if(!frozen&&!update(local,second))frozen=true;}
+  else if(step===2){local=clone(exchange);frozen=false;}
+  else return;
+  step++;render();if(step===3)E('rec-reset').focus();
+ });
+ E('rec-reset').addEventListener('click',()=>{resetReplay();E('rec-next').focus();});
+ resetReplay();
+}
+gapReplay();
 live();
 </script>
 </body></html>
