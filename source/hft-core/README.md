@@ -30,3 +30,7 @@ JSONL
 The verifier creates its own fixtures and checks both the C++ book and the executable's JSON output. No exchange credentials, network access, recorded prices, database, or Node.js backend are used by the snapshot. It does not contain a live feeder, fee-aware execution, paper-trading backend, production latency benchmarks, or evidence of profitable performance.
 
 The project code is MIT-licensed; nlohmann/json is a separate upstream MIT-licensed dependency and is not bundled.
+
+## Offline benchmark evidence (review candidate)
+
+See [correctness, isolated latency and execution-cost study](benchmarks/README.md) for the reproducible benchmark harness, measured bulk throughput and p50/p99 frame-processing latency, all independent run rows, six added recovery checks and a synthetic fee model. These are not exchange or order execution latencies, not a trading track record, and not live deployment evidence.

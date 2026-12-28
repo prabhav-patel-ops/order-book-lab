@@ -1,0 +1,6 @@
+PASS missing sequence: stale suppressed; invalidated; fresh snapshot; full-map equality; resumed at #202
+PASS malformed ID range: stale suppressed; invalidated; fresh snapshot; full-map equality; resumed at #202
+PASS NaN quantity: stale suppressed; invalidated; fresh snapshot; full-map equality; resumed at #202
+PASS negative quantity: stale suppressed; invalidated; fresh snapshot; full-map equality; resumed at #202
+PASS locked/crossed book: stale suppressed; invalidated; fresh snapshot; full-map equality; resumed at #202
+PASS empty side: stale suppressed; invalidated; fresh snapshot; full-map equality; resumed at #202
